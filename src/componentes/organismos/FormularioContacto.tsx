@@ -3,12 +3,14 @@ import CampoFormulario from "../moleculas/CampoFormulario";
 import type { SubmitEvent } from "react";
 import { API_CONTACTOS } from "../../api/config";
 import { obtenerUsuario } from "../../api/sesion";
+import { MOTIVOS } from "../../api/motivos";
 
 function FormularioContacto(){
     // Si el cliente ya inició sesión, se rellenan sus datos (así sus respuestas aparecen en "Mis mensajes")
     const sesion = obtenerUsuario();
     const [nombre, setNombre] = useState(sesion?.nombre ?? "");
     const [correo, setCorreo] = useState(sesion?.correo ?? "");
+    const [motivo, setMotivo] = useState("");
     const [mensaje, setMensaje] = useState("");
     const [enviando, setEnviando] = useState(false);
 
@@ -35,6 +37,10 @@ function FormularioContacto(){
             alert("Debe ingresar un correo valido");
             return;
         }
+        if (motivo === "") {
+            alert("Debe elegir el motivo de su consulta")
+            return;
+        }
         if (mensaje.trim() === "") {
             alert("Debe ingresar su consulta")
             return;
@@ -53,6 +59,7 @@ function FormularioContacto(){
                     body: JSON.stringify({
                         nombreCompleto: nombre.trim(),
                         correo: correo.trim(),
+                        motivo,
                         mensaje: mensaje.trim(),
                     }),
                 }
@@ -67,6 +74,7 @@ function FormularioContacto(){
                 setNombre("");
                 setCorreo("");
             }
+            setMotivo("");
             setMensaje("");
         } catch (error) {
             console.error("Error al enviar el contacto:", error);
@@ -94,6 +102,21 @@ function FormularioContacto(){
                 valor={correo}
                 alCambiar={setCorreo}
             />
+            <div className="mb-3">
+                <label className="form-label" htmlFor="motivo">Motivo de la consulta</label>
+                <select
+                    id="motivo"
+                    name="motivo"
+                    className="form-select"
+                    value={motivo}
+                    onChange={(e) => setMotivo(e.target.value)}
+                >
+                    <option value="">Selecciona un motivo...</option>
+                    {MOTIVOS.map((m) => (
+                        <option key={m.valor} value={m.valor}>{m.texto}</option>
+                    ))}
+                </select>
+            </div>
             <CampoFormulario
                 etiqueta="Consulta"
                 tipo="text"
@@ -101,7 +124,7 @@ function FormularioContacto(){
                 valor={mensaje}
                 alCambiar={setMensaje}
             />
-            <button type="submit" className="btn btn-warning w-100 fw-bold" disabled={enviando}>
+            <button type="submit" className='btn btn-volcan w-100 fw-bold' disabled={enviando}>
                 {enviando ? "Enviando..." : "Enviar mensaje"}
             </button>
         </form>

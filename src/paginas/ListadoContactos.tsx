@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_CONTACTOS, leerError } from "../api/config";
+import { MOTIVOS, textoMotivo } from "../api/motivos";
 
 export interface Contacto {
     id: number;
@@ -7,10 +8,10 @@ export interface Contacto {
     correo: string;
     mensaje: string;
     estado: string;
+    motivo?: string;
     fechaCreacion?: string;
     respuesta?: string | null;
     fechaRespuesta?: string | null;
-    correoEnviado?: boolean | null;
 }
 
 type Filtro = "PENDIENTE" | "RESPONDIDO" | "TODOS";
@@ -18,15 +19,16 @@ type Filtro = "PENDIENTE" | "RESPONDIDO" | "TODOS";
 const fecha = (texto?: string | null) => (texto ? new Date(texto).toLocaleString("es-CL") : "");
 
 // Panel del administrador: lee los mensajes de contacto y los responde.
-// La respuesta se guarda en mensajeria (el cliente la ve en "Mis mensajes") y, si está configurado, se envía por correo.
+// La respuesta se guarda en mensajeria y el cliente la ve en "Mis mensajes".
 function ListadoContacto() {
     const [contactos, setContactos] = useState<Contacto[]>([]);
     const [cargando, setCargando] = useState(true);
     const [filtro, setFiltro] = useState<Filtro>("PENDIENTE");
+    const [filtroMotivo, setFiltroMotivo] = useState(""); // "" = todos los motivos
     const [respondiendo, setRespondiendo] = useState<number | null>(null); // id del mensaje con el formulario abierto
     const [texto, setTexto] = useState("");
     const [enviando, setEnviando] = useState(false);
-    const [aviso, setAviso] = useState<{ tipo: "success" | "warning"; texto: string } | null>(null);
+    const [aviso, setAviso] = useState<string | null>(null);
 
     useEffect(() => {
         fetch(`${API_CONTACTOS}/contactos`)
@@ -68,9 +70,7 @@ function ListadoContacto() {
             setContactos((lista) => lista.map((c) => (c.id === actualizado.id ? actualizado : c)));
             setRespondiendo(null);
             setTexto("");
-            setAviso(actualizado.correoEnviado
-                ? { tipo: "success", texto: `Respuesta enviada por correo a ${actualizado.correo}.` }
-                : { tipo: "warning", texto: `Respuesta guardada. ${actualizado.nombreCompleto} la verá en "Mis mensajes" (el envío por correo no está configurado).` });
+            setAviso(`Respuesta enviada. ${actualizado.nombreCompleto} la verá en "Mis mensajes".`);
         } catch (error) {
             alert(error instanceof Error ? error.message : "No se pudo enviar la respuesta");
         } finally {
@@ -81,6 +81,7 @@ function ListadoContacto() {
     const pendientes = contactos.filter((c) => c.estado !== "RESPONDIDO").length;
     // Más nuevos primero
     const visibles = contactos
+        .filter((c) => filtroMotivo === "" || (c.motivo ?? "CONSULTA_GENERAL") === filtroMotivo)
         .filter((c) => filtro === "TODOS" || (filtro === "PENDIENTE" ? c.estado !== "RESPONDIDO" : c.estado === "RESPONDIDO"))
         .sort((a, b) => (b.fechaCreacion ?? "").localeCompare(a.fechaCreacion ?? ""));
 
@@ -94,7 +95,8 @@ function ListadoContacto() {
         <div className="container mt-4" style={{ maxWidth: 960 }}>
             <h2 className="fw-bold mb-3">Contactos recibidos</h2>
 
-            <ul className="nav nav-pills mb-3 gap-2">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <ul className="nav nav-pills gap-2">
                 {pestañas.map((p) => (
                     <li className="nav-item" key={p.valor}>
                         <button
@@ -106,10 +108,20 @@ function ListadoContacto() {
                     </li>
                 ))}
             </ul>
+            <select
+                className="form-select w-auto"
+                aria-label="Filtrar por motivo"
+                value={filtroMotivo}
+                onChange={(e) => setFiltroMotivo(e.target.value)}
+            >
+                <option value="">Todos los motivos</option>
+                {MOTIVOS.map((m) => <option key={m.valor} value={m.valor}>{m.texto}</option>)}
+            </select>
+            </div>
 
             {aviso && (
-                <div className={`alert alert-${aviso.tipo} d-flex justify-content-between align-items-center`} role="status">
-                    <span>{aviso.texto}</span>
+                <div className="alert alert-success d-flex justify-content-between align-items-center" role="status">
+                    <span>{aviso}</span>
                     <button className="btn-close" aria-label="Cerrar aviso" onClick={() => setAviso(null)} />
                 </div>
             )}
@@ -134,7 +146,10 @@ function ListadoContacto() {
                         </span>
                     </div>
 
-                    <p className="mt-3 mb-2" style={{ whiteSpace: "pre-wrap" }}>{contacto.mensaje}</p>
+                    <div className="mt-3">
+                        <span className="badge text-bg-dark">{textoMotivo(contacto.motivo)}</span>
+                    </div>
+                    <p className="mt-2 mb-2" style={{ whiteSpace: "pre-wrap" }}>{contacto.mensaje}</p>
 
                     {/* Respuesta ya enviada */}
                     {contacto.respuesta && (

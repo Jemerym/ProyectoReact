@@ -489,3 +489,22 @@ body {
 .navbar .links { gap: 1.1rem; }
 .navbar .links li { font-size: 17px; }
 .navbar .links a { white-space: nowrap; }
+/* ---------- Amarillo de Bootstrap -> naranjo de El Volcán ---------- */
+/* Títulos y textos amarillos (Nosotros, panel admin, link "Panel admin") */
+.text-warning { color: var(--volcan-naranjo) !important; }
+
+/* Botones amarillos (Enviar mensaje, Modificar, Agregar producto...) */
+.btn-warning {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #ff5e00;
+  --bs-btn-border-color: #ff5e00;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #e05300;
+  --bs-btn-hover-border-color: #e05300;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #c94b00;
+  --bs-btn-active-border-color: #c94b00;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #ff5e00;
+  --bs-btn-disabled-border-color: #ff5e00;
+}

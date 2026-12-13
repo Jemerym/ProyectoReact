@@ -3,6 +3,7 @@ import { API_CONTACTOS } from "../api/config";
 import { obtenerUsuario } from "../api/sesion";
 import EstadoVacio from "../componentes/moleculas/EstadoVacio";
 import { FilasEsqueleto } from "../componentes/moleculas/Esqueletos";
+import { textoMotivo } from "../api/motivos";
 import type { Contacto } from "./ListadoContactos";
 
 const fecha = (texto?: string | null) => (texto ? new Date(texto).toLocaleString("es-CL") : "");
@@ -49,6 +50,7 @@ function MisMensajes() {
               {m.estado === "RESPONDIDO" ? "RESPONDIDO" : "EN REVISIÓN"}
             </span>
           </div>
+          <div className="mt-2"><span className="badge text-bg-dark">{textoMotivo(m.motivo)}</span></div>
           <p className="mt-2 mb-2" style={{ whiteSpace: "pre-wrap" }}>{m.mensaje}</p>
 
           {m.respuesta ? (

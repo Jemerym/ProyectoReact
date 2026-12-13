@@ -2,7 +2,7 @@ function BotonCarrito({ onClick }: { onClick?: () => void }) {
     
     return (
 
-        <button className="btn btn-secondary" onClick={onClick}>
+        <button className='btn btn-volcan' onClick={onClick}>
             Añadir al carro
         </button>
         

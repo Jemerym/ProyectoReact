@@ -5,7 +5,7 @@ function BotonVolver() {
     return (
         <Link
         to={`/productos`}
-            className='btn btn-secondary' 
+            className='btn btn-volcan ' 
         >
             Volver a los Productos
         
