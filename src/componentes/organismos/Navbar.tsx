@@ -12,7 +12,7 @@ function Navbar() {
 
   const usuario = obtenerUsuario();
   const esAdmin = usuario?.rol === "ADMIN";
-  const usuarioId = usuario && !esAdmin ? usuario.id : null;
+  const usuarioId = usuario ? usuario.id : null;  // el admin también tiene carrito
 
   // Contador del carrito: se actualiza cada vez que el carrito cambia (evento de api/carrito.ts)
   const [enCarrito, setEnCarrito] = useState(0);
@@ -72,6 +72,9 @@ function Navbar() {
           </li>
           {usuario && !esAdmin && (
             <li className="nav-item"><Link className="nav-link" to="/mis-pedidos">Mis pedidos</Link></li>
+          )}
+          {usuario && !esAdmin && (
+            <li className="nav-item"><Link className="nav-link" to="/mis-mensajes">Mis mensajes</Link></li>
           )}
           {/* El admin gestiona todo desde el panel (que tiene su propia barra) */}
           {esAdmin && (

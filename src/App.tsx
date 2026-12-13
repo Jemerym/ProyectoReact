@@ -14,6 +14,7 @@ import Contacto from './paginas/Contacto'
 import Carrito from './paginas/Carrito'
 import ListadoContactos from './paginas/ListadoContactos'
 import MisPedidos from './paginas/MisPedidos'
+import MisMensajes from './paginas/MisMensajes'
 import AdminPedidos from './paginas/AdminPedidos'
 import AdminUsuarios from './paginas/AdminUsuarios'
 import AdminProductos from './paginas/AdminProductos'
@@ -43,6 +44,7 @@ function App() {
 
           {/* Requieren haber iniciado sesión */}
           <Route path="/mis-pedidos" element={<RutaProtegida><MisPedidos /></RutaProtegida>} />
+          <Route path="/mis-mensajes" element={<RutaProtegida><MisMensajes /></RutaProtegida>} />
 
           {/* Panel de administración: solo ADMIN. Todas usan LayoutAdmin (barra + pestañas). */}
           <Route path="/admin" element={<RutaProtegida soloAdmin><LayoutAdmin /></RutaProtegida>}>

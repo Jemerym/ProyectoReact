@@ -2,10 +2,13 @@ import { useState } from "react"
 import CampoFormulario from "../moleculas/CampoFormulario";
 import type { SubmitEvent } from "react";
 import { API_CONTACTOS } from "../../api/config";
+import { obtenerUsuario } from "../../api/sesion";
 
 function FormularioContacto(){
-    const [nombre, setNombre] = useState("");
-    const [correo, setCorreo] = useState("");
+    // Si el cliente ya inició sesión, se rellenan sus datos (así sus respuestas aparecen en "Mis mensajes")
+    const sesion = obtenerUsuario();
+    const [nombre, setNombre] = useState(sesion?.nombre ?? "");
+    const [correo, setCorreo] = useState(sesion?.correo ?? "");
     const [mensaje, setMensaje] = useState("");
     const [enviando, setEnviando] = useState(false);
 
@@ -60,8 +63,10 @@ function FormularioContacto(){
             }
             alert("Mensaje guardado correctamente");
 
-            setNombre("");
-            setCorreo("");
+            if (!sesion) {
+                setNombre("");
+                setCorreo("");
+            }
             setMensaje("");
         } catch (error) {
             console.error("Error al enviar el contacto:", error);
