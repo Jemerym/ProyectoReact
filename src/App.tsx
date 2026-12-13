@@ -1,5 +1,6 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
+import './volcan.css'
 import Navbar from './componentes/organismos/Navbar'
 import Inicio from './paginas/Inicio'
 import Login from './paginas/Login'

@@ -1,14 +1,34 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { obtenerUsuario, cerrarSesion as borrarSesion } from '../../api/sesion';
+import { EVENTO_CARRITO, obtenerCarrito } from '../../api/carrito';
+import Icono from '../atomos/Icono';
 
 function Navbar() {
   // useLocation hace que el Navbar se vuelva a dibujar al cambiar de página,
   // así lee la sesión actualizada después de iniciar o cerrar sesión.
-  useLocation();
+  const { pathname } = useLocation();
   const navegacion = useNavigate();
 
   const usuario = obtenerUsuario();
   const esAdmin = usuario?.rol === "ADMIN";
+  const usuarioId = usuario && !esAdmin ? usuario.id : null;
+
+  // Contador del carrito: se actualiza cada vez que el carrito cambia (evento de api/carrito.ts)
+  const [enCarrito, setEnCarrito] = useState(0);
+
+  useEffect(() => {
+    const alCambiar = (e: Event) => setEnCarrito((e as CustomEvent<number>).detail);
+    window.addEventListener(EVENTO_CARRITO, alCambiar);
+    return () => window.removeEventListener(EVENTO_CARRITO, alCambiar);
+  }, []);
+
+  // Al cambiar de página o de usuario se vuelve a leer el carrito desde el microservicio
+  useEffect(() => {
+    if (usuarioId) obtenerCarrito(usuarioId).catch(() => {});
+  }, [usuarioId, pathname]);
+
+  const cantidadCarrito = usuarioId ? enCarrito : 0;
 
   const cerrarSesion = () => {
     borrarSesion();
@@ -17,9 +37,9 @@ function Navbar() {
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark py-1 px-3">
-      <div className="logo">
-        EL <span>VOLCAN</span>
-      </div>
+      <Link to="/" className="logo text-white text-decoration-none">
+        EL <span>VOLCÁN</span>
+      </Link>
 
       <button
         className="navbar-toggler"
@@ -41,7 +61,15 @@ function Navbar() {
           {!esAdmin && (
             <li className="nav-item"><Link className="nav-link" to="/contacto">Contacto</Link></li>
           )}
-          <li className="nav-item"><Link className="nav-link" to="/carrito">Carrito</Link></li>
+          <li className="nav-item">
+            <Link className="nav-link nav-carrito" to="/carrito" aria-label={`Carrito (${cantidadCarrito} productos)`}>
+              <Icono nombre="carrito" tamano={20} />
+              Carrito
+              {cantidadCarrito > 0 && (
+                <span className="contador-carrito" key={cantidadCarrito}>{cantidadCarrito}</span>
+              )}
+            </Link>
+          </li>
           {usuario && !esAdmin && (
             <li className="nav-item"><Link className="nav-link" to="/mis-pedidos">Mis pedidos</Link></li>
           )}

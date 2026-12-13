@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import BotonEliminar from "../componentes/atomos/BotonEliminar";
+import EstadoVacio from "../componentes/moleculas/EstadoVacio";
+import { FilasEsqueleto } from "../componentes/moleculas/Esqueletos";
 import { API, leerError } from "../api/config";
 import { obtenerUsuario } from "../api/sesion";
 import {
@@ -35,14 +37,14 @@ function Carrito() {
   // Sin sesión no hay carrito: cada carrito pertenece a un usuario.
   if (!usuarioId) {
     return (
-      <div className="container mt-5">
-        <h2 className="mb-4 text-center fw-bold">Carrito de Compras</h2>
-        <div className="text-center p-4 card shadow-sm">
-          <p className="fs-5 mb-3">Inicia sesión para ver tu carrito.</p>
-          <div>
-            <Link to="/login" className="btn btn-warning fw-bold">Iniciar sesión</Link>
-          </div>
-        </div>
+      <div className="container mt-5" style={{ maxWidth: 720 }}>
+        <h2 className="mb-4 text-center titulo-seccion">Carrito de Compras</h2>
+        <EstadoVacio
+          icono="usuario"
+          titulo="Inicia sesión para ver tu carrito."
+          texto="Tu carrito se guarda en tu cuenta, así no pierdes nada aunque cambies de equipo."
+          boton={{ texto: "Iniciar sesión", link: "/login" }}
+        />
       </div>
     );
   }
@@ -118,21 +120,19 @@ function Carrito() {
 
   return (
     <div className="container mt-5">
-      <h2 className="mb-4 text-center fw-bold">Carrito de Compras</h2>
+      <h2 className="mb-4 text-center titulo-seccion">Carrito de Compras</h2>
 
       {cargando ? (
-        <p className="text-center">Cargando...</p>
+        <FilasEsqueleto cantidad={3} />
       ) : items.length === 0 ? (
-        <div className="text-center p-4 card shadow-sm">
-          <p className="fs-5 mb-3">El carrito está vacío.</p>
-          <div>
-            <Link to="/productos" className="btn btn-warning fw-bold">
-              Volver al catálogo
-            </Link>
-          </div>
-        </div>
+        <EstadoVacio
+          icono="carrito"
+          titulo="El carrito está vacío."
+          texto="Agrega cilindros, reguladores o accesorios desde el catálogo."
+          boton={{ texto: "Volver al catálogo", link: "/productos" }}
+        />
       ) : (
-        <div className="card shadow-sm p-3">
+        <div className="card card-pedido p-3 p-md-4">
           <div className="table-responsive">
             <table className="table align-middle">
               <thead>
@@ -148,7 +148,7 @@ function Carrito() {
                 {items.map((p) => (
                   <tr key={p.productoId}>
                     <td>
-                      <img src={p.imagen} alt={p.nombre} width="45" className="me-2" />
+                      <img src={p.imagen} alt={p.nombre} width="52" height="52" className="me-2 bg-white border rounded-3" style={{ objectFit: "contain" }} />
                       {p.nombre}
                     </td>
                     <td>${p.precio.toLocaleString("es-CL")}</td>
@@ -215,9 +215,9 @@ function Carrito() {
             <button className="btn btn-outline-danger btn-sm" onClick={vaciar} disabled={pagando}>
               Vaciar Carrito
             </button>
-            <h4 className="m-0 fw-bold">Total a pagar: ${(carrito?.total ?? 0).toLocaleString("es-CL")}</h4>
+            <h4 className="m-0 fw-bold" style={{ color: "var(--volcan-naranjo)" }}>Total a pagar: ${(carrito?.total ?? 0).toLocaleString("es-CL")}</h4>
 
-            <button className="btn btn-warning fw-bold" onClick={pagar} disabled={pagando}>
+            <button className="btn btn-volcan btn-lg px-4" onClick={pagar} disabled={pagando}>
               {pagando ? "Procesando..." : "Pagar"}
             </button>
           </div>

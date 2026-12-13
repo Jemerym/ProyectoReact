@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { API, leerError } from "../api/config";
 import { obtenerUsuario } from "../api/sesion";
 import TablaPedido, { type Pedido } from "../componentes/organismos/TablaPedido";
+import EstadoVacio from "../componentes/moleculas/EstadoVacio";
+import { FilasEsqueleto } from "../componentes/moleculas/Esqueletos";
 
 // Pedidos del usuario que inició sesión (GET /api/pedidos?usuarioId=...).
 function MisPedidos() {
@@ -36,12 +38,17 @@ function MisPedidos() {
   };
 
   return (
-    <div className="container mt-5">
-      <h2 className="mb-4 text-center fw-bold">Mis pedidos</h2>
+    <div className="container mt-5" style={{ maxWidth: 900 }}>
+      <h2 className="mb-4 text-center titulo-seccion">Mis pedidos</h2>
 
-      {cargando && <p className="text-center">Cargando...</p>}
+      {cargando && <FilasEsqueleto cantidad={2} alto={220} />}
       {!cargando && pedidos.length === 0 && (
-        <p className="text-center fs-5">Todavía no tienes pedidos.</p>
+        <EstadoVacio
+          icono="caja"
+          titulo="Todavía no tienes pedidos."
+          texto="Cuando compres algo, aquí podrás seguir su estado."
+          boton={{ texto: "Ir al catálogo", link: "/productos" }}
+        />
       )}
 
       {pedidos.map((pedido) => (

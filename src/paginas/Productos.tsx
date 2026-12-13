@@ -1,6 +1,8 @@
 import { API } from "../api/config";
 import { useEffect, useState } from "react";
 import CardProductos from "../componentes/moleculas/CardProductos";
+import EstadoVacio from "../componentes/moleculas/EstadoVacio";
+import { GrillaEsqueleto } from "../componentes/moleculas/Esqueletos";
 import { obtenerUsuario } from "../api/sesion";
 import { cantidadesPorProducto, obtenerCarrito } from "../api/carrito";
 
@@ -19,6 +21,7 @@ const API_URL = `${API}/productos`;
 
 function Productos() {
   const [productos, setProductos] = useState<Producto[]>([]);
+  const [cargando, setCargando] = useState(true);
   // Cantidades que el usuario ya tiene en su carrito (guardado en la BD): { productoId: cantidad }
   const [enCarrito, setEnCarrito] = useState<Record<number, number>>({});
   // Buscador y filtro por categoría ("" = todas)
@@ -34,7 +37,8 @@ function Productos() {
         return res.json();
       })
       .then((data) => setProductos(data))
-      .catch(() => alert("No se pudieron cargar los productos"));
+      .catch(() => alert("No se pudieron cargar los productos"))
+      .finally(() => setCargando(false));
   };
 
   useEffect(() => {
@@ -61,14 +65,17 @@ function Productos() {
 
   return (
     <div className="container mt-5">
-      <h1 className="text-center fw-bold">Productos</h1>
+      <div className="text-center">
+        <h1 className="titulo-seccion">Catálogo</h1>
+        <p className="text-muted mt-3">Todo lo que necesitas para tu gas, en un solo lugar</p>
+      </div>
 
       <div className="row g-2 justify-content-center mt-3">
         <div className="col-12 col-md-6">
           <input
             type="search"
-            className="form-control"
-            placeholder="Buscar productos (ej: cilindro, regulador...)"
+            className="form-control form-control-lg"
+            placeholder="🔍  Buscar productos (ej: cilindro, regulador...)"
             aria-label="Buscar productos"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
@@ -76,7 +83,7 @@ function Productos() {
         </div>
         <div className="col-12 col-md-3">
           <select
-            className="form-select"
+            className="form-select form-select-lg"
             aria-label="Filtrar por categoría"
             value={categoriaElegida}
             onChange={(e) => setCategoriaElegida(e.target.value)}
@@ -87,16 +94,26 @@ function Productos() {
         </div>
       </div>
 
+      {cargando && (
+        <div className="mt-5">
+          <GrillaEsqueleto cantidad={8} />
+        </div>
+      )}
+
       {productos.length > 0 && filtrados.length === 0 && (
-        <p className="text-center fs-5 mt-5">No se encontraron productos.</p>
+        <div className="mt-5">
+          <EstadoVacio
+            icono="buscar"
+            titulo="No se encontraron productos."
+            texto="Prueba con otra palabra o elige otra categoría."
+          />
+        </div>
       )}
 
       {categoriasVisibles.map((categoria) => (
-        <div className="text-center" key={categoria}>
-          <br /><br />
-          <h2 className="fw-normal">{categoria}</h2>
-          <br />
-          <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3 ">
+        <section key={categoria}>
+          <h2 className="titulo-categoria h4">{categoria}</h2>
+          <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
             {filtrados
               .filter((p) => p.categoria === categoria)
               .map((p) => {
@@ -111,7 +128,7 @@ function Productos() {
                 );
               })}
           </div>
-        </div>
+        </section>
       ))}
     </div>
   );

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 export interface ItemPedido {
   productoId: number;
@@ -18,12 +18,32 @@ export interface Pedido {
   items: ItemPedido[];
 }
 
-const COLOR_ESTADO: Record<string, string> = {
-  PAGADO: "bg-secondary",
-  ENVIADO: "bg-warning text-dark",
-  ENTREGADO: "bg-success",
-  CANCELADO: "bg-danger",
-};
+// Pasos de la línea de avance (CANCELADO no tiene línea)
+const PASOS = ["PAGADO", "ENVIADO", "ENTREGADO"] as const;
+const NOMBRE_PASO: Record<string, string> = { PAGADO: "Pagado", ENVIADO: "Enviado", ENTREGADO: "Entregado" };
+
+// Etiqueta de color según el estado (los colores están en volcan.css: .estado-PAGADO, .estado-ENVIADO...)
+export function EstadoPedido({ estado }: { estado: string }) {
+  return <span className={`estado-pedido estado-${estado}`}>{estado}</span>;
+}
+
+// Pagado → Enviado → Entregado, pintando en naranjo los pasos ya cumplidos
+function LineaAvance({ estado }: { estado: string }) {
+  const actual = PASOS.indexOf(estado as (typeof PASOS)[number]);
+  return (
+    <div className="avance" aria-label={`Avance del pedido: ${estado}`}>
+      {PASOS.map((paso, i) => (
+        <Fragment key={paso}>
+          {i > 0 && <div className={`avance-linea ${i <= actual ? "hecha" : ""}`} />}
+          <div className={`avance-paso ${i <= actual ? "hecho" : ""}`}>
+            <span className="avance-punto">{i <= actual ? "✓" : ""}</span>
+            {NOMBRE_PASO[paso]}
+          </div>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
 
 type Props = {
   pedido: Pedido;
@@ -33,11 +53,12 @@ type Props = {
 // Card con el detalle de un pedido. La usan "Mis pedidos" y el panel de pedidos del admin.
 function TablaPedido({ pedido, children }: Props) {
   return (
-    <div className="card shadow-sm p-3 mb-4">
+    <div className={`card card-pedido p-3 p-md-4 mb-4 ${pedido.estado === "CANCELADO" ? "cancelado" : ""}`}>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <h5 className="m-0 fw-bold">Pedido N° {pedido.id}</h5>
-        <span className={`badge ${COLOR_ESTADO[pedido.estado] ?? "bg-secondary"}`}>{pedido.estado}</span>
+        <EstadoPedido estado={pedido.estado} />
       </div>
+      {pedido.estado !== "CANCELADO" && <LineaAvance estado={pedido.estado} />}
       <p className="mb-1 text-muted">
         {new Date(pedido.fechaCreacion).toLocaleString("es-CL")} · {pedido.metodoPago}
       </p>

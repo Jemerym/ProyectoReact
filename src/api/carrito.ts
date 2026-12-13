@@ -17,12 +17,21 @@ export interface CarritoDatos {
   total: number;
 }
 
+// Evento que avisa al Navbar cuántas unidades hay en el carrito (para el contador naranjo).
+export const EVENTO_CARRITO = "carrito-actualizado";
+
+function avisarCantidad(cantidad: number) {
+  window.dispatchEvent(new CustomEvent(EVENTO_CARRITO, { detail: cantidad }));
+}
+
 async function pedir(url: string, opciones?: RequestInit): Promise<CarritoDatos> {
   const respuesta = opciones ? await fetch(url, opciones) : await fetch(url);
   if (!respuesta.ok) {
     throw new Error(await leerError(respuesta, "No se pudo actualizar el carrito"));
   }
-  return respuesta.json();
+  const carrito: CarritoDatos = await respuesta.json();
+  avisarCantidad(carrito.items?.reduce((suma, item) => suma + item.cantidad, 0) ?? 0);
+  return carrito;
 }
 
 // GET /api/carrito/{usuarioId}
@@ -55,6 +64,7 @@ export async function vaciarCarrito(usuarioId: number) {
   if (!respuesta.ok) {
     throw new Error(await leerError(respuesta, "No se pudo vaciar el carrito"));
   }
+  avisarCantidad(0);
 }
 
 // Cantidad de cada producto en el carrito: { productoId: cantidad }

@@ -102,7 +102,7 @@ function FormularioRegistro() {
         alCambiar={setConfirmarPassword}
       />
 
-      <button type="submit" className="btn btn-warning w-100 fw-bold mt-3" disabled={enviando}>
+      <button type="submit" className="btn btn-volcan btn-lg w-100 mt-3" disabled={enviando}>
         {enviando ? "Registrando..." : "Registrarse"}
       </button>
     </form>

@@ -9,7 +9,7 @@ function Boton({ id }: BotonProps) {
     return (
         <Link
             to={`/producto/${id}`}
-            className='btn btn-primary w-100' 
+            className='btn btn-volcan w-100'
         >
             Ver producto
         </Link>

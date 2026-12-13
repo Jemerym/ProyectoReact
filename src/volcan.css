@@ -1,0 +1,485 @@
+/* =========================================================
+   Estilos visuales de El Volcán (paleta, hero, cards, footer,
+   estados vacíos, carga, estados de pedido y login/registro).
+   Se importa una sola vez en App.tsx.
+   ========================================================= */
+
+:root {
+  --volcan-negro: #1b1e21;
+  --volcan-negro-2: #26292d;
+  --volcan-naranjo: #ff5e00;
+  --volcan-naranjo-2: #ff8a3d;
+  --volcan-crema: #fff6e9;
+  --volcan-gris: #f4f5f7;
+  --volcan-texto-suave: #6c757d;
+}
+
+body {
+  background: var(--volcan-gris);
+}
+
+/* ---------- Botón principal naranjo ---------- */
+.btn-volcan {
+  background: var(--volcan-naranjo);
+  border: none;
+  color: #fff;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.2s;
+}
+.btn-volcan:hover,
+.btn-volcan:focus {
+  background: #e05300;
+  color: #fff;
+}
+.btn-volcan:active {
+  transform: scale(0.98);
+}
+.btn-volcan-borde {
+  border: 2px solid var(--volcan-naranjo);
+  color: var(--volcan-naranjo);
+  background: transparent;
+  font-weight: 700;
+}
+.btn-volcan-borde:hover {
+  background: var(--volcan-naranjo);
+  color: #fff;
+}
+
+/* ---------- 1. Hero de la portada ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 110%, rgba(255, 94, 0, 0.55), transparent 55%),
+    radial-gradient(circle at 70% 20%, rgba(255, 138, 61, 0.18), transparent 40%),
+    var(--volcan-negro);
+  color: #fff;
+  padding: 5rem 0 6rem;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.hero h1 span {
+  color: var(--volcan-naranjo);
+}
+.hero p.lead {
+  color: #d6d8db;
+  max-width: 520px;
+}
+.hero-etiqueta {
+  display: inline-block;
+  background: rgba(255, 94, 0, 0.15);
+  color: var(--volcan-naranjo-2);
+  border: 1px solid rgba(255, 94, 0, 0.4);
+  border-radius: 999px;
+  padding: 0.25rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.hero-volcan {
+  width: 100%;
+  max-width: 340px;
+  filter: drop-shadow(0 20px 40px rgba(255, 94, 0, 0.35));
+}
+.hero-llama {
+  transform-origin: 50% 100%;
+  animation: llama 2.4s ease-in-out infinite;
+}
+@keyframes llama {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.08) scaleX(0.96); }
+}
+.hero-datos {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+.hero-datos strong {
+  display: block;
+  font-size: 1.6rem;
+  color: #fff;
+}
+.hero-datos small {
+  color: #adb5bd;
+}
+
+/* Tarjetas de ventajas que quedan "montadas" sobre el hero */
+.ventajas {
+  margin-top: -3rem;
+  position: relative;
+  z-index: 1;
+}
+.ventaja {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.5rem;
+  height: 100%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s;
+}
+.ventaja:hover {
+  transform: translateY(-4px);
+}
+.ventaja-icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--volcan-crema);
+  color: var(--volcan-naranjo);
+  margin-bottom: 0.9rem;
+}
+.ventaja h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.ventaja p {
+  color: var(--volcan-texto-suave);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.titulo-seccion {
+  font-weight: 800;
+}
+.titulo-seccion::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--volcan-naranjo);
+  margin: 0.6rem auto 0;
+}
+
+/* ---------- 2. Cards de producto ---------- */
+.card-producto {
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-align: left;
+}
+.card-producto:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+}
+.card-producto .imagen {
+  position: relative;
+  background: #fff;
+  height: 210px;
+  padding: 2.6rem 1rem 0.75rem;
+  overflow: hidden;
+}
+.card-producto .imagen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  transition: transform 0.3s;
+}
+.card-producto:hover .imagen img {
+  transform: scale(1.05);
+}
+.card-producto .chip {
+  position: absolute;
+  top: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  z-index: 2;
+}
+.card-producto .chip-categoria {
+  left: 12px;
+  background: var(--volcan-negro);
+  color: #fff;
+}
+.card-producto .chip-stock {
+  right: 12px;
+}
+.chip-stock.hay { background: #d1f2df; color: #146c43; }
+.chip-stock.pocos { background: #fff3cd; color: #8a6100; }
+.chip-stock.agotado { background: #e9ecef; color: #6c757d; }
+
+.card-producto.sin-stock .imagen img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.card-producto .card-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.card-producto .descripcion {
+  color: var(--volcan-texto-suave);
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-producto .precio {
+  color: var(--volcan-naranjo);
+  font-weight: 800;
+  font-size: 1.5rem;
+}
+
+/* Título de cada categoría en el catálogo */
+.titulo-categoria {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 700;
+  margin: 3rem 0 1.25rem;
+}
+.titulo-categoria::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: #e2e4e7;
+}
+
+/* ---------- 4. Footer ---------- */
+.footer-volcan {
+  background: var(--volcan-negro);
+  color: #c4c7ca;
+  padding: 3.5rem 0 1.5rem;
+  margin-top: 4rem;
+  border-top: 4px solid var(--volcan-naranjo);
+}
+.footer-volcan h5 {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+.footer-volcan a {
+  color: #c4c7ca;
+  text-decoration: none;
+}
+.footer-volcan a:hover {
+  color: var(--volcan-naranjo);
+}
+.footer-volcan ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer-volcan li {
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+.footer-volcan .copy {
+  border-top: 1px solid #33373b;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  font-size: 0.85rem;
+}
+
+/* ---------- 5. Contador del carrito en el navbar ---------- */
+.nav-carrito {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.35rem;
+}
+.contador-carrito {
+  background: var(--volcan-naranjo);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  animation: pop 0.3s ease-out;
+}
+@keyframes pop {
+  0% { transform: scale(0.4); }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- 6. Estados vacíos ---------- */
+.estado-vacio {
+  background: #fff;
+  border-radius: 16px;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+.estado-vacio-icono {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  margin: 0 auto 1.25rem;
+  display: grid;
+  place-items: center;
+  background: var(--volcan-crema);
+  color: var(--volcan-naranjo);
+}
+.estado-vacio h3 {
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+.estado-vacio p {
+  color: var(--volcan-texto-suave);
+}
+
+/* ---------- 7. Carga (skeleton) ---------- */
+.esqueleto {
+  background: linear-gradient(90deg, #e9ecef 25%, #f6f7f8 50%, #e9ecef 75%);
+  background-size: 200% 100%;
+  animation: brillo 1.3s linear infinite;
+  border-radius: 8px;
+}
+@keyframes brillo {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---------- 8. Estado de los pedidos ---------- */
+.estado-pedido {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+.estado-pedido::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.estado-PAGADO { background: #dbeafe; color: #1d4ed8; }
+.estado-ENVIADO { background: #ffedd5; color: #c2410c; }
+.estado-ENTREGADO { background: #d1fae5; color: #047857; }
+.estado-CANCELADO { background: #fee2e2; color: #b91c1c; }
+
+.card-pedido {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+.card-pedido.cancelado {
+  opacity: 0.75;
+}
+
+/* Línea de avance: Pagado → Enviado → Entregado */
+.avance {
+  display: flex;
+  align-items: center;
+  margin: 0.75rem 0 1rem;
+}
+.avance-paso {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #adb5bd;
+  white-space: nowrap;
+}
+.avance-punto {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #ced4da;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+}
+.avance-linea {
+  flex: 1;
+  height: 2px;
+  background: #dee2e6;
+  margin: 0 0.5rem;
+  min-width: 20px;
+}
+.avance-paso.hecho {
+  color: var(--volcan-negro);
+}
+.avance-paso.hecho .avance-punto {
+  border-color: var(--volcan-naranjo);
+  background: var(--volcan-naranjo);
+  color: #fff;
+}
+.avance-linea.hecha {
+  background: var(--volcan-naranjo);
+}
+
+/* ---------- 10. Login y Registro ---------- */
+.pantalla-acceso {
+  min-height: calc(100vh - 70px);
+  display: grid;
+  place-items: center;
+  padding: 3rem 1rem;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(255, 94, 0, 0.12), transparent 40%),
+    radial-gradient(circle at 90% 100%, rgba(255, 94, 0, 0.12), transparent 40%),
+    var(--volcan-gris);
+}
+.tarjeta-acceso {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+.tarjeta-acceso-cabecera {
+  background: var(--volcan-negro);
+  color: #fff;
+  text-align: center;
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+.tarjeta-acceso-cabecera .logo-acceso {
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: 0.5px;
+}
+.tarjeta-acceso-cabecera .logo-acceso span {
+  color: var(--volcan-naranjo);
+}
+.tarjeta-acceso-cabecera p {
+  color: #adb5bd;
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+}
+.tarjeta-acceso-cuerpo {
+  padding: 2rem;
+}
+.tarjeta-acceso .form-control:focus {
+  border-color: var(--volcan-naranjo);
+  box-shadow: 0 0 0 0.2rem rgba(255, 94, 0, 0.2);
+}
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--volcan-texto-suave);
+  font-size: 0.85rem;
+  margin: 1.5rem 0 1rem;
+}
+.separador::before,
+.separador::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #dee2e6;
+}
