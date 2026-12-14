@@ -4,14 +4,16 @@ import BotonModificar from "../componentes/atomos/BotonModificar";
 import BotonEliminar from "../componentes/atomos/BotonEliminar";
 import FormularioProducto, { type DatosProducto, type Producto } from "../componentes/organismos/FormularioProducto";
 import { API, leerError } from "../api/config";
+import { reponerStock, STOCK_BAJO } from "../api/stock";
 
-const STOCK_BAJO = 5;
+const CANTIDAD_RAPIDA = 10;
 
 // Panel del administrador: listar, agregar, modificar y eliminar productos.
 function AdminProductos() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
+  const [soloBajo, setSoloBajo] = useState(false);
 
   // Modal: null = cerrado, "nuevo" = agregar, Producto = modificar ese producto
   const [editando, setEditando] = useState<Producto | "nuevo" | null>(null);
@@ -37,11 +39,23 @@ function AdminProductos() {
 
   const texto = busqueda.trim().toLowerCase();
   const visibles = productos.filter((p) =>
-    texto === "" ||
-    p.nombre.toLowerCase().includes(texto) ||
-    p.codigo.toLowerCase().includes(texto) ||
-    p.categoria.toLowerCase().includes(texto)
+    (!soloBajo || p.stock <= STOCK_BAJO) && (
+      texto === "" ||
+      p.nombre.toLowerCase().includes(texto) ||
+      p.codigo.toLowerCase().includes(texto) ||
+      p.categoria.toLowerCase().includes(texto))
   );
+  const cantidadBajos = productos.filter((p) => p.stock <= STOCK_BAJO).length;
+
+  // PUT /api/productos/{id}/reponer?cantidad=10 (botón "+10" junto al stock)
+  const reponerRapido = async (p: Producto) => {
+    try {
+      const actualizado = await reponerStock(p.id, CANTIDAD_RAPIDA);
+      setProductos((lista) => lista.map((x) => (x.id === p.id ? { ...x, stock: actualizado.stock } : x)));
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "No se pudo reponer el stock");
+    }
+  };
 
   const abrir = (producto: Producto | "nuevo") => {
     setErrorModal("");
@@ -113,6 +127,16 @@ function AdminProductos() {
         onChange={(e) => setBusqueda(e.target.value)}
       />
 
+      <div className="form-check mb-3">
+        <input
+          id="solo-bajo" type="checkbox" className="form-check-input"
+          checked={soloBajo} onChange={(e) => setSoloBajo(e.target.checked)}
+        />
+        <label htmlFor="solo-bajo" className="form-check-label">
+          Solo stock bajo (≤ {STOCK_BAJO}) <span className="text-muted">({cantidadBajos})</span>
+        </label>
+      </div>
+
       <div className="card shadow-sm p-3">
         {cargando ? (
           <p className="text-center m-0">Cargando...</p>
@@ -143,6 +167,13 @@ function AdminProductos() {
                       <span className={`badge ${p.stock === 0 ? "bg-danger" : p.stock <= STOCK_BAJO ? "bg-warning text-dark" : "bg-success"}`}>
                         {p.stock}
                       </span>
+                      <button
+                        type="button" className="btn btn-outline-dark btn-sm ms-2 py-0 fw-bold"
+                        aria-label={`Reponer ${CANTIDAD_RAPIDA} unidades de ${p.nombre}`}
+                        onClick={() => reponerRapido(p)}
+                      >
+                        +{CANTIDAD_RAPIDA}
+                      </button>
                     </td>
                     <td>
                       <div className="d-flex gap-2" aria-label={`Acciones de ${p.nombre}`} role="group">
