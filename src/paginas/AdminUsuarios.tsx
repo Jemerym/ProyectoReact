@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { API, leerError } from "../api/config";
 import { obtenerUsuario, type UsuarioSesion } from "../api/sesion";
 
-// Panel del administrador: lista de usuarios, cambiar rol y eliminar.
+// Panel del administrador: lista de usuarios, cambiar rol, activar/desactivar cuentas y eliminar.
 function AdminUsuarios() {
   const [usuarios, setUsuarios] = useState<UsuarioSesion[]>([]);
   const yo = obtenerUsuario();
@@ -33,6 +33,19 @@ function AdminUsuarios() {
     }
   };
 
+  // PUT /api/usuarios/{id}/activo?activo=false  (una cuenta desactivada no puede iniciar sesión)
+  const cambiarActivo = async (u: UsuarioSesion) => {
+    const activar = u.activo === false;
+    if (!window.confirm(`¿${activar ? "Activar" : "Desactivar"} la cuenta de ${u.correo}?`)) return;
+    try {
+      const res = await fetch(`${API}/usuarios/${u.id}/activo?activo=${activar}`, { method: "PUT" });
+      if (!res.ok) throw new Error(await leerError(res, "No se pudo cambiar el estado de la cuenta"));
+      cargarUsuarios();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "No se pudo cambiar el estado de la cuenta");
+    }
+  };
+
   const eliminar = async (u: UsuarioSesion) => {
     if (!window.confirm(`¿Eliminar al usuario ${u.correo}?`)) return;
     try {
@@ -56,6 +69,7 @@ function AdminUsuarios() {
                 <th>Nombre</th>
                 <th>Correo</th>
                 <th>Rol</th>
+                <th>Estado</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -69,11 +83,19 @@ function AdminUsuarios() {
                     <span className={`badge ${u.rol === "ADMIN" ? "bg-dark" : "bg-secondary"}`}>{u.rol}</span>
                   </td>
                   <td>
+                    {u.activo === false
+                      ? <span className="badge bg-danger">Desactivada</span>
+                      : <span className="badge bg-success">Activa</span>}
+                  </td>
+                  <td>
                     {/* El admin no puede quitarse el rol ni eliminarse a sí mismo */}
                     {u.id !== yo?.id && (
                       <div className="d-flex gap-2">
                         <button className="btn btn-outline-dark btn-sm" onClick={() => cambiarRol(u)}>
                           {u.rol === "ADMIN" ? "Quitar admin" : "Hacer admin"}
+                        </button>
+                        <button className="btn btn-outline-secondary btn-sm" onClick={() => cambiarActivo(u)}>
+                          {u.activo === false ? "Activar" : "Desactivar"}
                         </button>
                         <button className="btn btn-outline-danger btn-sm" onClick={() => eliminar(u)}>
                           Eliminar

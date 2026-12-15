@@ -5,6 +5,7 @@ import EstadoVacio from "../componentes/moleculas/EstadoVacio";
 import { FilasEsqueleto } from "../componentes/moleculas/Esqueletos";
 import { API, leerError } from "../api/config";
 import { obtenerUsuario } from "../api/sesion";
+import { crearDireccion, listarDirecciones, MAXIMO_DIRECCIONES, type Direccion } from "../api/direcciones";
 import {
   cambiarCantidad,
   obtenerCarrito,
@@ -22,6 +23,9 @@ function Carrito() {
   const [carrito, setCarrito] = useState<CarritoDatos | null>(null);
   const [cargando, setCargando] = useState(true);
   const [direccion, setDireccion] = useState("");
+  const [guardadas, setGuardadas] = useState<Direccion[]>([]);
+  const [guardarDireccion, setGuardarDireccion] = useState(false);
+  const [etiquetaNueva, setEtiquetaNueva] = useState("Casa");
   const [metodoPago, setMetodoPago] = useState("TARJETA");
   const [pagando, setPagando] = useState(false);
 
@@ -32,6 +36,18 @@ function Carrito() {
       .then((datos) => setCarrito(datos))
       .catch(() => alert("No se pudo cargar el carrito"))
       .finally(() => setCargando(false));
+  }, [usuarioId]);
+
+  // Direcciones guardadas: se sugiere la principal; si falla, el cliente escribe la dirección a mano.
+  useEffect(() => {
+    if (!usuarioId) return;
+    listarDirecciones(usuarioId)
+      .then((lista) => {
+        setGuardadas(lista);
+        const principal = lista.find((d) => d.principal) ?? lista[0];
+        if (principal) setDireccion((actual) => actual || principal.direccion);
+      })
+      .catch(() => {});
   }, [usuarioId]);
 
   // Sin sesión no hay carrito: cada carrito pertenece a un usuario.
@@ -106,6 +122,11 @@ function Carrito() {
       await vaciarCarrito(usuarioId).catch((e) => console.error("No se pudo vaciar el carrito:", e));
       setCarrito({ usuarioId, items: [], total: 0 });
 
+      // Si pidió guardar la dirección, se guarda sin bloquear la compra (el pedido ya está hecho).
+      if (guardarDireccion && puedeGuardarDireccion) {
+        await crearDireccion(usuarioId, etiquetaNueva.trim() || "Casa", direccion.trim()).catch(() => {});
+      }
+
       alert(`La compra fue realizada con exito. Pedido N° ${pedido.id}`);
       navegacion("/mis-pedidos");
     } catch (error) {
@@ -117,6 +138,12 @@ function Carrito() {
       setPagando(false);
     }
   };
+
+  // Se ofrece guardar la dirección solo si es nueva y aún hay espacio (máximo 5).
+  const puedeGuardarDireccion =
+    direccion.trim() !== "" &&
+    guardadas.length < MAXIMO_DIRECCIONES &&
+    !guardadas.some((d) => d.direccion.trim().toLowerCase() === direccion.trim().toLowerCase());
 
   return (
     <div className="container mt-5">
@@ -187,6 +214,22 @@ function Carrito() {
           <div className="row g-3 mt-1">
             <div className="col-12 col-md-8">
               <label className="form-label" htmlFor="direccion">Dirección de entrega</label>
+              {guardadas.length > 0 && (
+                <select
+                  className="form-select mb-2"
+                  aria-label="Mis direcciones guardadas"
+                  value={guardadas.find((d) => d.direccion === direccion)?.id ?? ""}
+                  onChange={(e) => {
+                    const elegida = guardadas.find((d) => String(d.id) === e.target.value);
+                    setDireccion(elegida ? elegida.direccion : "");
+                  }}
+                >
+                  <option value="">Escribir otra dirección</option>
+                  {guardadas.map((d) => (
+                    <option key={d.id} value={d.id}>{d.etiqueta} — {d.direccion}</option>
+                  ))}
+                </select>
+              )}
               <input
                 id="direccion"
                 type="text"
@@ -195,6 +238,23 @@ function Carrito() {
                 onChange={(e) => setDireccion(e.target.value)}
                 placeholder="Ej: Av. Providencia 1234, Santiago"
               />
+              {puedeGuardarDireccion && (
+                <div className="d-flex flex-wrap align-items-center gap-2 mt-2">
+                  <div className="form-check m-0">
+                    <input
+                      id="guardar-direccion" type="checkbox" className="form-check-input"
+                      checked={guardarDireccion} onChange={(e) => setGuardarDireccion(e.target.checked)}
+                    />
+                    <label htmlFor="guardar-direccion" className="form-check-label">Guardar esta dirección</label>
+                  </div>
+                  {guardarDireccion && (
+                    <input
+                      className="form-control form-control-sm w-auto" aria-label="Nombre de la dirección"
+                      maxLength={40} value={etiquetaNueva} onChange={(e) => setEtiquetaNueva(e.target.value)}
+                    />
+                  )}
+                </div>
+              )}
             </div>
             <div className="col-12 col-md-4">
               <label className="form-label" htmlFor="metodoPago">Método de pago</label>

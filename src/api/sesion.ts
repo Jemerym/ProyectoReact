@@ -6,6 +6,8 @@ export interface UsuarioSesion {
   nombre: string;
   correo: string;
   rol: "ADMIN" | "CLIENTE";
+  activo?: boolean; // solo lo trae la lista de usuarios del admin
+  token?: string;   // JWT que entrega el login; se manda en cada petición (ver autenticacion.ts)
 }
 
 const CLAVE = "usuarioActivo";
@@ -17,6 +19,10 @@ export function obtenerUsuario(): UsuarioSesion | null {
   } catch {
     return null;
   }
+}
+
+export function obtenerToken(): string | null {
+  return obtenerUsuario()?.token ?? null;
 }
 
 export function guardarUsuario(usuario: UsuarioSesion) {

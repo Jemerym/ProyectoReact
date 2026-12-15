@@ -4,6 +4,7 @@ import CardProductos from "../componentes/moleculas/CardProductos";
 import EstadoVacio from "../componentes/moleculas/EstadoVacio";
 import { GrillaEsqueleto } from "../componentes/moleculas/Esqueletos";
 import { obtenerUsuario } from "../api/sesion";
+import { obtenerResumenes, type ResumenProducto } from "../api/resenas";
 import { cantidadesPorProducto, obtenerCarrito } from "../api/carrito";
 
 interface Producto {
@@ -25,6 +26,7 @@ function Productos() {
   // Cantidades que el usuario ya tiene en su carrito (guardado en la BD): { productoId: cantidad }
   const [enCarrito, setEnCarrito] = useState<Record<number, number>>({});
   // Buscador y filtro por categoría ("" = todas)
+  const [resumenes, setResumenes] = useState<Record<number, ResumenProducto>>({});
   const [busqueda, setBusqueda] = useState("");
   const [categoriaElegida, setCategoriaElegida] = useState("");
   const usuario = obtenerUsuario();
@@ -43,6 +45,7 @@ function Productos() {
 
   useEffect(() => {
     cargarProductos();
+    obtenerResumenes().then(setResumenes);
   }, []);
 
   useEffect(() => {
@@ -123,6 +126,7 @@ function Productos() {
                     <CardProductos
                       {...p}
                       stock={stockDisponible}
+                      resumen={resumenes[p.id]}
                     />
                   </div>
                 );

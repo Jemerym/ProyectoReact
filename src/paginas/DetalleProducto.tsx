@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import BotonCarrito from "../componentes/atomos/BotonCarrito";
 import { API } from "../api/config";
 import { obtenerUsuario } from "../api/sesion";
+import Resenas from "../componentes/organismos/Resenas";
 import { agregarAlCarrito, cantidadesPorProducto, obtenerCarrito } from "../api/carrito";
 
 interface Producto {
@@ -69,7 +70,7 @@ const agregar = async () => {
 };
 
 return (
-  <div className="container mt-5 d-flex justify-content-center">
+  <div className="container mt-5 mb-5 d-flex flex-column align-items-center">
     {productos && (
       <div className="card shadow-sm p-4" style={{ maxWidth: '500px', width: '100%' }}>
         <h2 className="card-title text-center mb-4">Detalle del Producto</h2>
@@ -94,6 +95,11 @@ return (
             <BotonVolver />
           </div>
         </div>
+      </div>
+    )}
+    {productos && (
+      <div className="mt-4" style={{ maxWidth: '700px', width: '100%' }}>
+        <Resenas productoId={productos.id} />
       </div>
     )}
   </div>

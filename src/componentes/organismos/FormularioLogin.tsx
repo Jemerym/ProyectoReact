@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CampoFormulario from "../moleculas/CampoFormulario";
-import { API } from "../../api/config";
+import { API, leerError } from "../../api/config";
 import { guardarUsuario, type UsuarioSesion } from "../../api/sesion";
 
 function FormularioLogin() {
@@ -44,11 +44,16 @@ function FormularioLogin() {
         alert("Correo o contraseña incorrectos");
         return;
       }
+      if (respuesta.status === 403) {
+        // Cuenta desactivada por el administrador
+        alert(await leerError(respuesta, "Tu cuenta está desactivada"));
+        return;
+      }
       if (!respuesta.ok) {
         throw new Error(`Error HTTP ${respuesta.status}`);
       }
 
-      // Respuesta: { id, nombre, correo, rol } (sin contraseña)
+      // Respuesta: { id, nombre, correo, rol, token } (sin contraseña). El token JWT queda guardado en la sesión.
       const usuario: UsuarioSesion = await respuesta.json();
       guardarUsuario(usuario);
 

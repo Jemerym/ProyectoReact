@@ -76,6 +76,9 @@ function Navbar() {
           {usuario && !esAdmin && (
             <li className="nav-item"><Link className="nav-link" to="/mis-mensajes">Mis mensajes</Link></li>
           )}
+          {usuario && !esAdmin && (
+            <li className="nav-item"><Link className="nav-link" to="/mis-direcciones">Direcciones</Link></li>
+          )}
           {/* El admin gestiona todo desde el panel (que tiene su propia barra) */}
           {esAdmin && (
             <li className="nav-item"><Link className="nav-link fw-bold text-warning" to="/admin">Panel admin</Link></li>

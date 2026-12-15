@@ -1,0 +1,33 @@
+/* Estrellas y reseñas. Naranjo de la marca para lo lleno, gris para lo vacío. */
+.estrellas-fila { display: inline-flex; align-items: center; gap: 0.4rem; }
+.estrellas {
+  display: inline-block;
+  font-size: 1.05rem;
+  letter-spacing: 2px;
+  line-height: 1;
+  background: linear-gradient(90deg, var(--volcan-naranjo, #ff5e00) var(--pct), #d4d4d4 var(--pct));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.estrellas-texto { font-size: 0.9rem; font-weight: 700; color: #191919; }
+
+.resena { padding: 0.9rem 0; border-bottom: 1px solid #eee; }
+.resena:last-child { border-bottom: 0; }
+.resena-autor { font-weight: 700; }
+.resena-fecha { color: #666; font-size: 0.85rem; }
+.resena-comentario { margin: 0.35rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.selector-estrellas { display: inline-flex; gap: 0.15rem; }
+.selector-estrellas button {
+  background: none; border: 0; padding: 0 0.1rem;
+  font-size: 1.9rem; line-height: 1; cursor: pointer; color: #c2c2c2;
+}
+.selector-estrellas button.activa { color: var(--volcan-naranjo, #ff5e00); }
+.selector-estrellas button:focus-visible { outline: 2px solid #191919; outline-offset: 2px; border-radius: 4px; }
+
+.direccion-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.8rem 0; border-bottom: 1px solid #eee; }
+.direccion-fila:last-child { border-bottom: 0; }
+
+/* Navbar: un nombre largo no debe romper la barra (se corta con "…") */
+.navbar .nav-link[href="#logout"] { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
