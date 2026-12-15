@@ -3,12 +3,20 @@ import { afterEach, expect, test } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import '@testing-library/jest-dom/vitest'
 import CardProductos from "../componentes/moleculas/CardProductos";
-import { productos } from "../paginas/Productos";
 import { MemoryRouter } from "react-router-dom";
 
 afterEach(() => cleanup())
 
-const prod = productos[0];
+const prod = {
+    id: 1,
+    codigo: "CL001",
+    nombre: "Cilindro GLP 5 kg",
+    categoria: "Cilindros de Gas",
+    stock: 20,
+    precio: 12000,
+    descripcion: "Cilindro portátil de 5 kg",
+    imagen: "/img/cilindro5.png",
+};
 
 test("muestra el nombre del producto", () =>{
     render(<MemoryRouter><CardProductos {...prod}/></MemoryRouter>);
